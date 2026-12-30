@@ -6,7 +6,7 @@ commit.
 """
 language = "lean"
 crate = "Cedar"
-strategies = ["basaltRandom", "basaltFuzz", "basaltFuzzCmp", "basaltHybridCmp"]
+strategies = ["basaltPlain", "basaltRandom", "basaltFuzz", "basaltFuzzCmp", "basaltHybrid", "basaltHybridCmp"]
 base_commit = "f8c2169e4d38f42de811fe0f11c701e9007e4c35"
 
 mutations = [
