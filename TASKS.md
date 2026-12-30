@@ -1,4 +1,4 @@
-# cedar-spec-lean — ETNA Tasks
+# cedar-lean — ETNA Tasks
 
 Total tasks: 56
 

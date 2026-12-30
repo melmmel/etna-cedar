@@ -1,4 +1,4 @@
-# cedar-spec-lean — Injected Bugs
+# cedar-lean — Injected Bugs
 
 ETNA workload for the Lean model of Cedar (cedar-policy/cedar-spec), the authorization language's
 specification. Each variant puts back one historical bug by applying a patch to a pinned base

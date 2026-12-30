@@ -1,4 +1,4 @@
-# cedar-spec-lean: an Etna workload for the Lean model of Cedar
+# cedar-lean: an Etna workload for the Lean model of Cedar
 
 An [Etna](https://github.com/alpaylan/etna-cli) workload built from
 [cedar-spec](https://github.com/cedar-policy/cedar-spec), the Lean 4 model and proofs of the Cedar
@@ -6,8 +6,9 @@ authorization language (in `cedar-lean/`). Each variant puts back one historical
 patch to a pinned base commit, and is paired with the properties that detect it. All strategies
 are Basalt's: random testing and three kinds of coverage-guided fuzzing.
 
-Two of the variants are also in [cedar-etna](https://github.com/alpaylan/cedar-etna) (workload
-`cedar-lean`), which tests the same model with Plausible.
+Two of the variants are also in [cedar-etna](https://github.com/alpaylan/cedar-etna), which tests
+the same model with Plausible. Both workloads are named `cedar-lean`, so they cannot be added to
+the same Etna experiment.
 
 cedar-spec's own README is kept as [README-cedar-spec.md](./README-cedar-spec.md). cedar-spec is
 licensed under Apache 2.0 ([LICENSE](./LICENSE)).
@@ -42,11 +43,11 @@ Strategies (Basalt's
 etna experiment new my-experiment
 cd my-experiment
 etna workload add https://github.com/melmmel/etna-cedar.git --ref etna
-etna experiment run --tests cedar-spec-lean
+etna experiment run --tests cedar-lean
 etna experiment compare
 ```
 
-`etna workload add` writes `tests/cedar-spec-lean.json`: the unmutated program and each variant,
+`etna workload add` writes `tests/cedar-lean.json`: the unmutated program and each variant,
 with every property × strategy, at 10 trials each. Edit that file to change the trials or the
 tasks.
 
