@@ -1,0 +1,20 @@
+--- a/cedar-lean/Cedar/Spec/Ext/IPAddr.lean
++++ b/cedar-lean/Cedar/Spec/Ext/IPAddr.lean
+@@ -142,7 +142,7 @@
+   let len := str.length
+   if 0 < len && len ≤ digits && (str.startsWith "0" → str = "0")
+   then do
+-    let n ← toNat?' str
++    let n ← str.toNat?
+     if n ≤ size then .some (Fin.ofNat (size+1) n) else .none
+   else .none
+ 
+@@ -150,7 +150,7 @@
+   let len := str.length
+   if 0 < len && len ≤ 3 && (str.startsWith "0" → str = "0")
+   then do
+-    let n ← toNat?' str
++    let n ← str.toNat?
+     if n ≤ 0xff then .some n else .none
+   else .none
+ 

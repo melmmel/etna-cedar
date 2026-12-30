@@ -1,0 +1,11 @@
+--- a/cedar-lean/Cedar/Spec/Ext/Decimal.lean
++++ b/cedar-lean/Cedar/Spec/Ext/Decimal.lean
+@@ -52,7 +52,7 @@
+     let rlen := right.length
+     if 0 < rlen ∧ rlen ≤ DECIMAL_DIGITS
+     then
+-      match toInt?' left, toNat?' right with
++      match String.toInt? left, String.toNat? right with
+       | .some l, .some r =>
+         let l' := l * (Int.pow 10 DECIMAL_DIGITS)
+         let r' := r * (Int.pow 10 (DECIMAL_DIGITS - rlen))
