@@ -1,0 +1,224 @@
+name = "cedar-spec-lean"
+description = """
+ETNA workload for the Lean model of Cedar (cedar-policy/cedar-spec), the authorization language's
+specification. Each variant puts back one historical bug by applying a patch to a pinned base
+commit.
+"""
+language = "lean"
+crate = "Cedar"
+strategies = ["basaltRandom", "basaltFuzz", "basaltFuzzCmp", "basaltHybridCmp"]
+base_commit = "cca421ef3134f0d0141958aed03bac67752871eb"
+
+mutations = [
+  "decimal_negative_fraction_84fe9c6_1",
+  "decimal_underscore_accepted_a0c5812_1",
+  "ipaddr_underscore_accepted_682fa85_1",
+  "validator_action_ancestor_type_d7ab5ab_1",
+]
+
+# Baseline: no mutation active, i.e. the code at base_commit; every property should pass.
+[[tasks]]
+mutations = []
+tasks = [
+  { property = "AuthzModel" },
+  { property = "AuthzCall" },
+  { property = "ValidateModel" },
+  { property = "ValidateDeclared" },
+  { property = "ValidateTypeCall" },
+  { property = "AuthzIp" },
+  { property = "ValidateImpossibleNeverTrue" },
+]
+
+[[tasks]]
+mutations = ["decimal_negative_fraction_84fe9c6_1"]
+
+[tasks.source]
+repo = "https://github.com/cedar-policy/cedar-spec"
+commits = ["84fe9c6d4121f6fcb6b4f032cce0ae08f23ad8d4"]
+commit_subjects = ["Fix parsing of decimal literals (#799)"]
+prs = [799]
+summary = """
+Decimal.parse picks the sign of the result from the parsed integer part (`l ≥ 0`) instead of from
+a leading '-'. For a negative decimal with integer part 0, such as "-0.5", the integer part parses
+as 0, so the fraction is added instead of subtracted and decimal("-0.5") evaluates to 0.5.
+"""
+
+[tasks.injection]
+kind = "patch"
+files = ["cedar-lean/Cedar/Spec/Ext/Decimal.lean"]
+locations = [
+  { file = "cedar-lean/Cedar/Spec/Ext/Decimal.lean", line = 48, symbol = "Cedar.Spec.Ext.Decimal.parse" },
+]
+patch = "patches/decimal_negative_fraction_84fe9c6_1.patch"
+
+[tasks.bug]
+short_name = "decimal_negative_fraction"
+invariant = "A decimal literal's sign comes from its leading `-`: decimal(\"-0.5\") is negative (Cedar language reference, decimal extension)."
+how_triggered = "Decimal.parse picks the sign of the result from the parsed integer part (`l ≥ 0`) instead of from a leading '-'. For a negative decimal with integer part 0, such as \"-0.5\", the integer part parses as 0, so the fraction is added instead of subtracted and decimal(\"-0.5\") evaluates to 0.5."
+
+[[tasks.tasks]]
+property = "AuthzModel"
+witnesses = [
+  { input = "({ principal := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, action := { ty := { id := \"Action\", path := [] }, eid := \"view\" }, resource := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string \"-0.5\")], .call .decimal [.lit (.string \"0.0\")]] }] }])", note = "isAuthorized differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "AuthzCall"
+witnesses = [
+  { input = "({ principal := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, action := { ty := { id := \"Action\", path := [] }, eid := \"view\" }, resource := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string \"-0.5\")], .call .decimal [.lit (.string \"0.0\")]] }] }])", note = "isAuthorized differs from the model" },
+]
+
+[[tasks]]
+mutations = ["decimal_underscore_accepted_a0c5812_1"]
+
+[tasks.source]
+repo = "https://github.com/cedar-policy/cedar-spec"
+commits = ["a0c5812f171bcf142e43dedf8518d94becb0e11b"]
+commit_subjects = ["fix behavior of Decimal.parse with underscores (#877)"]
+prs = [877]
+summary = """
+Decimal.parse uses String.toInt?/String.toNat?, which accept '_' separators, so a malformed
+decimal literal such as "1_0.5" is accepted (as 10.5) instead of being rejected. The evaluator
+then returns a value instead of an extension error, and the validator accepts the literal.
+"""
+
+[tasks.injection]
+kind = "patch"
+files = ["cedar-lean/Cedar/Spec/Ext/Decimal.lean"]
+locations = [
+  { file = "cedar-lean/Cedar/Spec/Ext/Decimal.lean", line = 48, symbol = "Cedar.Spec.Ext.Decimal.parse" },
+]
+patch = "patches/decimal_underscore_accepted_a0c5812_1.patch"
+
+[tasks.bug]
+short_name = "decimal_underscore_accepted"
+invariant = "A decimal literal containing `_` is malformed: decimal(\"1_0.5\") is an extension error (Cedar language reference, decimal extension)."
+how_triggered = "Decimal.parse uses String.toInt?/String.toNat?, which accept '_' separators, so a malformed decimal literal such as \"1_0.5\" is accepted (as 10.5) instead of being rejected. The evaluator then returns a value instead of an extension error, and the validator accepts the literal."
+
+[[tasks.tasks]]
+property = "AuthzModel"
+witnesses = [
+  { input = "({ principal := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, action := { ty := { id := \"Action\", path := [] }, eid := \"view\" }, resource := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string \"1_0.5\")], .call .decimal [.lit (.string \"20.0\")]] }] }])", note = "isAuthorized differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "AuthzCall"
+witnesses = [
+  { input = "({ principal := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, action := { ty := { id := \"Action\", path := [] }, eid := \"view\" }, resource := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string \"1_0.5\")], .call .decimal [.lit (.string \"20.0\")]] }] }])", note = "isAuthorized differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "ValidateModel"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string \"1_0.5\")], .call .decimal [.lit (.string \"20.0\")]] }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "validate differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "ValidateDeclared"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string \"1_0.5\")], .call .decimal [.lit (.string \"20.0\")]] }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "validate differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "ValidateTypeCall"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string \"1_0.5\")], .call .decimal [.lit (.string \"20.0\")]] }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "validate differs from the model" },
+]
+
+[[tasks]]
+mutations = ["ipaddr_underscore_accepted_682fa85_1"]
+
+[tasks.source]
+repo = "https://github.com/cedar-policy/cedar-spec"
+commits = ["682fa8516cf23a914c2b40bba563fd85b4d3c919"]
+commit_subjects = ["Added helper functions for toInt/toNat that check for _ characters.  (#881)"]
+prs = [881]
+summary = """
+The IPv4 octet and prefix parsers use String.toNat?, which accepts '_' separators, so a malformed
+address such as "1_0.0.0.1" is accepted (as 10.0.0.1) instead of being rejected.
+"""
+
+[tasks.injection]
+kind = "patch"
+files = ["cedar-lean/Cedar/Spec/Ext/IPAddr.lean"]
+locations = [
+  { file = "cedar-lean/Cedar/Spec/Ext/IPAddr.lean", line = 141, symbol = "Cedar.Spec.Ext.IPAddr.parsePrefixNat" },
+  { file = "cedar-lean/Cedar/Spec/Ext/IPAddr.lean", line = 149, symbol = "Cedar.Spec.Ext.IPAddr.parseNumV4" },
+]
+patch = "patches/ipaddr_underscore_accepted_682fa85_1.patch"
+
+[tasks.bug]
+short_name = "ipaddr_underscore_accepted"
+invariant = "An IPv4 address containing `_` is malformed: ip(\"1_0.0.0.1\") is an extension error (Cedar language reference, ipaddr extension)."
+how_triggered = "The IPv4 octet and prefix parsers use String.toNat?, which accepts '_' separators, so a malformed address such as \"1_0.0.0.1\" is accepted (as 10.0.0.1) instead of being rejected."
+
+[[tasks.tasks]]
+property = "AuthzModel"
+witnesses = [
+  { input = "({ principal := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, action := { ty := { id := \"Action\", path := [] }, eid := \"view\" }, resource := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .isIpv4 [.call .ip [.lit (.string \"1_0.0.0.1\")]] }] }])", note = "isAuthorized differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "AuthzCall"
+witnesses = [
+  { input = "({ principal := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, action := { ty := { id := \"Action\", path := [] }, eid := \"view\" }, resource := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .isIpv4 [.call .ip [.lit (.string \"1_0.0.0.1\")]] }] }])", note = "isAuthorized differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "AuthzIp"
+witnesses = [
+  { input = "({ principal := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, action := { ty := { id := \"Action\", path := [] }, eid := \"view\" }, resource := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .isIpv4 [.call .ip [.lit (.string \"1_0.0.0.1\")]] }] }])", note = "isAuthorized differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "ValidateModel"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .isIpv4 [.call .ip [.lit (.string \"1_0.0.0.1\")]] }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "validate differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "ValidateDeclared"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .isIpv4 [.call .ip [.lit (.string \"1_0.0.0.1\")]] }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "validate differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "ValidateTypeCall"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .isIpv4 [.call .ip [.lit (.string \"1_0.0.0.1\")]] }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "validate differs from the model" },
+]
+
+[[tasks]]
+mutations = ["validator_action_ancestor_type_d7ab5ab_1"]
+
+[tasks.source]
+repo = "https://github.com/cedar-policy/cedar-spec"
+commits = ["d7ab5abeff0d55f23914b5f2257da8fe3e917002"]
+commit_subjects = ["Fix validator soundness when `updateSchema` is not used (#648)"]
+prs = [648]
+summary = """
+When the left side of `in` has an action entity type that is not in the entity schema,
+TypeEnv.descendentOf answers false instead of checking whether the action schema puts an ancestor
+of the right-hand type above an action of that type. So `in` is typed as always false. A policy
+such as `(if true then action else action) in Grp::Action::"g"`, where Action::"view" has ancestor
+Grp::Action::"g", is wrongly rejected as impossiblePolicy.
+"""
+
+[tasks.injection]
+kind = "patch"
+files = ["cedar-lean/Cedar/Validation/Types.lean"]
+locations = [
+  { file = "cedar-lean/Cedar/Validation/Types.lean", line = 216, symbol = "Cedar.Validation.TypeEnv.descendentOf" },
+]
+patch = "patches/validator_action_ancestor_type_d7ab5ab_1.patch"
+
+[tasks.bug]
+short_name = "validator_action_ancestor_type"
+invariant = "A policy the validator reports as impossible is satisfied by no request and entities that the schema allows (Cedar's validator soundness)."
+how_triggered = "When the left side of `in` has an action entity type that is not in the entity schema, TypeEnv.descendentOf answers false instead of checking whether the action schema puts an ancestor of the right-hand type above an action of that type. So `in` is typed as always false. A policy such as `(if true then action else action) in Grp::Action::\"g\"`, where Action::\"view\" has ancestor Grp::Action::\"g\", is wrongly rejected as impossiblePolicy."
+
+[[tasks.tasks]]
+property = "ValidateImpossibleNeverTrue"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .mem (.ite (.lit (.bool true)) (.var .action) (.var .action)) (.lit (.entityUID { ty := { id := \"Action\", path := [\"Grp\"] }, eid := \"g\" })) }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [{ ty := { id := \"Action\", path := [\"Grp\"] }, eid := \"g\" }], context := Cedar.Data.Map.mk [] }), ({ ty := { id := \"Action\", path := [\"Grp\"] }, eid := \"g\" }, { appliesToPrincipal := Cedar.Data.Set.mk [], appliesToResource := Cedar.Data.Set.mk [], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "a satisfiable policy rejected as impossiblePolicy" },
+]
