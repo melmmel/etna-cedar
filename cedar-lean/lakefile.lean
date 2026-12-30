@@ -24,9 +24,26 @@ require "leanprover-community" / "batteries" @ git "v4.36.0"
 
 package Cedar
 
+/-- Etna workload: whether this is a fuzz build, asked for by the package that requires this one
+(`../basalt/lakefile.lean`, which Basalt's `fuzz-run/build.sh` builds with `-Kfuzz`). -/
+def fuzz : Bool := (get_config? fuzz).isSome
+
+/-- Etna workload: under a fuzz build, `Cedar` is the code under test, so it is compiled with
+SanitizerCoverage for libFuzzer's feedback, and with Basalt's `nat_hook.h` (`BASALT_NAT_HOOK`, set
+by `fuzz-run/build.sh`) so that its `Nat` comparisons reach `--cmp`. Off otherwise: an ordinary
+build is unchanged. -/
+def fuzzLeancArgs : Array String :=
+  if fuzz then
+    #["-O1", "-fsanitize=fuzzer-no-link"] ++
+      match run_io (IO.getEnv "BASALT_NAT_HOOK") with
+      | some h => #["-include", h]
+      | none => #[]
+  else #[]
+
 @[default_target]
 lean_lib Cedar where
   defaultFacets := #[LeanLib.staticFacet]
+  moreLeancArgs := fuzzLeancArgs
 
 @[default_target]
 lean_lib SymCC where
