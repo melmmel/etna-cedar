@@ -36,7 +36,7 @@ require basalt from git "https://github.com/hgoldstein95/basalt" @ "08d314691a93
   with fuzzOpts
 
 @[default_target] lean_lib BasaltCedar where
-  roots := #[`BasaltCedar.InputTypes, `BasaltCedar.InputConstraints,
+  roots := #[`BasaltCedar.BytesBackend, `BasaltCedar.InputTypes, `BasaltCedar.InputConstraints,
              `BasaltCedar.Gens, `BasaltCedar.Props, `BasaltCedar.Rescue]
   moreLeancArgs := fuzzLeancArgs
 
