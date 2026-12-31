@@ -58,10 +58,31 @@ def genBool [Gen G] : G Bool := do
   pure (n == 1)
 
 /-- A Unicode scalar value, uniformly. -/
-def genChar [Gen G] : G Char := do
+def uniformChar [Gen G] : G Char := do
   let n ← chooseNat 0 (0x10FFFF - 0x800)
   let m := if n < 0xD800 then n else n + 0x800
   pure (Char.ofNat m)
+
+/-- The lexical rung's character classes: ASCII digits, ASCII letters, ASCII punctuation, ASCII
+whitespace; `lexChar` adds a fifth, any scalar. -/
+def lexClasses : List (List Char) :=
+  ["0123456789".toList,
+   ((List.range 26).map fun i => Char.ofNat (65 + i)) ++ ((List.range 26).map fun i => Char.ofNat (97 + i)),
+   "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".toList,
+   " \t\n\r".toList]
+
+/-- A class uniformly, then a character uniformly within it. -/
+def lexChar [Gen G] : G Char := do
+  let k ← chooseNat 0 lexClasses.length
+  match lexClasses[k]? with
+  | some (c :: cs) => pickList c cs
+  | _ => uniformChar
+
+/-- The ladder's rung, set for a whole run by `BASALT_CHARSET` (the runner's `…Lex` strategies):
+uniform scalars by default, `lexChar` on the lexical rung. -/
+initialize charsetLex : Bool ← do return (← IO.getEnv "BASALT_CHARSET") == some "lex"
+
+def genChar [Gen G] : G Char := if charsetLex then lexChar else uniformChar
 
 def genString [Gen G] : G String := do
   let cs ← genListRange 0 strBound genChar
@@ -273,9 +294,26 @@ def genFormatStr [Gen G] (c : Cfg) (f : Cedar.Spec.ExtFun) : G String :=
   | .datetime => genDatetimeStr c.wf 0
   | _ => genDurationStr true
 
-/-- A string literal argument of a constructor: half in the F4 format, half any string. -/
+/-- A format string with one edit at a uniform position: a `lexChar` inserted, a character
+replaced by one, or a character deleted. The lexical rung's near misses of the F4 formats. -/
+def genNearFormatStr [Gen G] (c : Cfg) (f : Cedar.Spec.ExtFun) : G String := do
+  let cs := (← genFormatStr c f).toList
+  let i ← chooseNat 0 cs.length
+  let ch ← lexChar
+  let op ← chooseNat 0 2
+  pure (String.mk (match op with
+    | 0 => cs.take i ++ ch :: cs.drop i
+    | 1 => cs.take i ++ ch :: cs.drop (i + 1)
+    | _ => cs.take i ++ cs.drop (i + 1)))
+
+/-- A string literal argument of a constructor: half in the F4 format, half any string. On the
+lexical rung the any-string half is split with near misses of the format. -/
 def genCtorStrLit [Gen G] (c : Cfg) (f : Cedar.Spec.ExtFun) : G Cedar.Spec.Expr :=
-  oneOf [fun _ => strLit <$> genFormatStr c f, fun _ => strLit <$> genString]
+  if charsetLex then
+    oneOf [fun _ => strLit <$> genFormatStr c f, fun _ => strLit <$> genString,
+           fun _ => strLit <$> genNearFormatStr c f]
+  else
+    oneOf [fun _ => strLit <$> genFormatStr c f, fun _ => strLit <$> genString]
 
 /-- Argument of a constructor (S5.3: a string literal, accepted or not, versus a non-literal
     argument). In `safe` mode a `datetime` argument is always a literal (C8). -/
