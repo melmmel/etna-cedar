@@ -777,21 +777,18 @@ def tcSet (ts : List TT) : TR :=
 def tcBin (env : TEnv) (c : Caps) (op : Cedar.Spec.BinaryOp) (a b : Ex) (ta tb : TT) : TR :=
   match op with
   | .eq =>
-    if a = b then tOk (.bool .tt) else
+    match a, b with
+    -- Two literals are compared before any least upper bound is sought (`typeOfEq`): equal ones
+    -- are `True` and distinct ones `False`, whatever their types. Other operands get no such
+    -- rule, identical or not.
+    | .lit p1, .lit p2 => if p1 = p2 then tOk (.bool .tt) else tOk (.bool .ff)
+    | _, _ =>
     match ta, tb with
     | .k (.entity e1), .k (.entity e2) =>
-      if e1 != e2 then tOk (.bool .ff) else
-      match a, b with
-      | .lit (.entityUID u1), .lit (.entityUID u2) =>
-        if u1.eid != u2.eid then tOk (.bool .ff) else tOk (.bool .anyBool)
-      | _, _ => tOk (.bool .anyBool)
+      if e1 != e2 then tOk (.bool .ff) else tOk (.bool .anyBool)
     | _, _ =>
       match lubT ta tb with
-      | some (some _) =>
-        -- S5.3 does not settle the subtype for two different non-entity literals.
-        match a, b with
-        | .lit _, .lit _ => tSB
-        | _, _ => tOk (.bool .anyBool)
+      | some (some _) => tOk (.bool .anyBool)
       | some none => tErr
       | none => none
   | .mem =>
@@ -998,10 +995,15 @@ def tc (env : TEnv) (c : Caps) : Ex → TR
       | none => none
       | some none => tErr
       | some (some r) =>
+        -- `True` when the capability is held, or the attribute is required of a record (an
+        -- entity's attributes are required only of an entity that exists); else boolean, with the
+        -- capability (`hasAttrInRecord`).
+        let known := match t with | .record _ => true | _ => false
         match lookup r a with
-        | some (.required _) => tOk (.bool .tt)
-        -- with the capability already present, S5.3 does not settle the subtype
-        | some (.optional _) => if c.contains (.attr x a) then tSB else tOk (.bool .anyBool) [.attr x a]
+        | some q =>
+          let req := match q with | .required _ => true | _ => false
+          if c.contains (.attr x a) || (req && known) then tOk (.bool .tt)
+          else tOk (.bool .anyBool) [.attr x a]
         | none => tOk (.bool .ff)
   -- S5.3 gives no typing rule for `has` with an attribute path.
   | .extHasAttr _ _ _ => none
