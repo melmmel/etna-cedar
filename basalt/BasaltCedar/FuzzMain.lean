@@ -43,13 +43,13 @@ def onValidate (p : BenchInput.Cedar_Validation_validate → Except String Unit)
 /-! The properties. (`property_<name>` is the name `etna workload check` looks for.) -/
 
 /-- S4: `isAuthorized` agrees with a model of the authorization rules. Detects
-`decimal_negative_fraction_84fe9c6_1`, `decimal_underscore_accepted_a0c5812_1` and
-`ipaddr_underscore_accepted_682fa85_1`. -/
+`decimal_negative_fraction_84fe9c6_1`, `decimal_underscore_accepted_a0c5812_1`,
+`ipaddr_underscore_accepted_682fa85_1` and `datetime_negative_year_5bc083f_1`. -/
 def property_authz_model : Property := onAuthz BenchProps.authzModel
 
 /-- S4: the same, on policies that call an extension function. Detects
-`decimal_negative_fraction_84fe9c6_1`, `decimal_underscore_accepted_a0c5812_1` and
-`ipaddr_underscore_accepted_682fa85_1`. -/
+`decimal_negative_fraction_84fe9c6_1`, `decimal_underscore_accepted_a0c5812_1`,
+`ipaddr_underscore_accepted_682fa85_1` and `datetime_negative_year_5bc083f_1`. -/
 def property_authz_call : Property := onAuthz BenchProps.authzCall
 
 /-- S4: the same, on policies that call an IP address function. Detects
@@ -57,15 +57,18 @@ def property_authz_call : Property := onAuthz BenchProps.authzCall
 def property_authz_ip : Property := onAuthz BenchProps.authzIp
 
 /-- S7: `validate` agrees with a model of the validator. Detects
-`decimal_underscore_accepted_a0c5812_1` and `ipaddr_underscore_accepted_682fa85_1`. -/
+`decimal_underscore_accepted_a0c5812_1`, `ipaddr_underscore_accepted_682fa85_1` and
+`datetime_negative_year_5bc083f_1`. -/
 def property_validate_model : Property := onValidate BenchProps.validateModel
 
 /-- S7: the same, on policies that use a variable or a literal. Detects
-`decimal_underscore_accepted_a0c5812_1` and `ipaddr_underscore_accepted_682fa85_1`. -/
+`decimal_underscore_accepted_a0c5812_1`, `ipaddr_underscore_accepted_682fa85_1` and
+`datetime_negative_year_5bc083f_1`. -/
 def property_validate_declared : Property := onValidate BenchProps.validateDeclared
 
 /-- S7: the same, on policies that call an extension function. Detects
-`decimal_underscore_accepted_a0c5812_1` and `ipaddr_underscore_accepted_682fa85_1`. -/
+`decimal_underscore_accepted_a0c5812_1`, `ipaddr_underscore_accepted_682fa85_1` and
+`datetime_negative_year_5bc083f_1`. -/
 def property_validate_type_call : Property := onValidate BenchProps.validateTypeCall
 
 /-- S7, S3, S4: a policy that `validate` reports as impossible is satisfied by no request and
