@@ -17,9 +17,16 @@
 use arbitrary::Unstructured;
 use cedar_policy::Request;
 use cedar_policy_core::ast;
-use cedar_policy_core::validator::{json_schema::Fragment, RawName};
-use cedar_policy_generators::{hierarchy::Hierarchy, settings::ABACSettings};
+use cedar_policy_core::validator::{json_schema::Fragment, RawName, ValidatorSchema as CoreSchema};
+use cedar_policy_generators::{
+    hierarchy::Hierarchy,
+    schema_gen::{SchemaGen, ValidatorSchema},
+    settings::ABACSettings,
+};
 use rand::{rngs::StdRng, RngExt, SeedableRng};
+
+/// Random bytes for the schema and for each request attempt
+const BYTES_PER_GENERATION: usize = 4096;
 
 struct RandomBytes {
     bytes: Vec<u8>,
@@ -47,19 +54,21 @@ pub fn generate_requests(
     schema: &Fragment<RawName>,
 ) -> Vec<Request> {
     let mut bytes = RandomBytes::new();
-    let u = &mut bytes.unstructured(4096);
     let hierarchy: Hierarchy = entities.clone().into();
     let settings = ABACSettings::type_directed();
-    #[expect(
-        deprecated,
-        reason = "from_raw_schemafrag is the only available constructor"
-    )]
-    let schema =
-        cedar_policy_generators::schema::Schema::from_raw_schemafrag(schema.clone(), settings, u)
-            .expect("should be a valid schema fragment");
+    let core_schema =
+        CoreSchema::try_from(schema.clone()).expect("should be a valid schema fragment");
+    let schema = ValidatorSchema::new(
+        &core_schema,
+        &settings,
+        &mut bytes.unstructured(BYTES_PER_GENERATION),
+    )
+    .expect("should be able to build a generator schema");
 
     let mut requests: Vec<ast::Request> = Vec::with_capacity(500);
     requests.resize_with(500, || loop {
+        // Fresh bytes per request so we don't run out and get the default request
+        let u = &mut bytes.unstructured(BYTES_PER_GENERATION);
         let request: ast::Request = match schema.arbitrary_request(&hierarchy, u) {
             Ok(r) => r.into(),
             Err(_) => continue,

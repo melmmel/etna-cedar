@@ -7,13 +7,14 @@ commit.
 language = "lean"
 crate = "Cedar"
 strategies = ["basaltRandom", "basaltFuzz", "basaltFuzzCmp", "basaltHybridCmp"]
-base_commit = "cca421ef3134f0d0141958aed03bac67752871eb"
+base_commit = "f8c2169e4d38f42de811fe0f11c701e9007e4c35"
 
 mutations = [
   "decimal_negative_fraction_84fe9c6_1",
   "decimal_underscore_accepted_a0c5812_1",
   "ipaddr_underscore_accepted_682fa85_1",
   "validator_action_ancestor_type_d7ab5ab_1",
+  "datetime_negative_year_5bc083f_1",
 ]
 
 # Baseline: no mutation active, i.e. the code at base_commit; every property should pass.
@@ -208,7 +209,7 @@ Grp::Action::"g", is wrongly rejected as impossiblePolicy.
 kind = "patch"
 files = ["cedar-lean/Cedar/Validation/Types.lean"]
 locations = [
-  { file = "cedar-lean/Cedar/Validation/Types.lean", line = 216, symbol = "Cedar.Validation.TypeEnv.descendentOf" },
+  { file = "cedar-lean/Cedar/Validation/Types.lean", line = 221, symbol = "Cedar.Validation.TypeEnv.descendentOf" },
 ]
 patch = "patches/validator_action_ancestor_type_d7ab5ab_1.patch"
 
@@ -221,4 +222,63 @@ how_triggered = "When the left side of `in` has an action entity type that is no
 property = "ValidateImpossibleNeverTrue"
 witnesses = [
   { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .mem (.ite (.lit (.bool true)) (.var .action) (.var .action)) (.lit (.entityUID { ty := { id := \"Action\", path := [\"Grp\"] }, eid := \"g\" })) }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [{ ty := { id := \"Action\", path := [\"Grp\"] }, eid := \"g\" }], context := Cedar.Data.Map.mk [] }), ({ ty := { id := \"Action\", path := [\"Grp\"] }, eid := \"g\" }, { appliesToPrincipal := Cedar.Data.Set.mk [], appliesToResource := Cedar.Data.Set.mk [], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "a satisfiable policy rejected as impossiblePolicy" },
+]
+
+[[tasks]]
+mutations = ["datetime_negative_year_5bc083f_1"]
+
+[tasks.source]
+repo = "https://github.com/cedar-policy/cedar-spec"
+commits = ["5bc083f08076ae01ee134009e2fa8e45666ec0b2"]
+commit_subjects = ["Fix datetime parsing for extra digits and negative years (#580)"]
+prs = [580]
+summary = """
+Datetime.parse reads the year with the `uuuu` pattern (proleptic year, which may be signed) instead
+of `yyyy` (year of era), so a datetime literal with a negative year, such as "-0001-01-01", is
+accepted instead of being rejected. The evaluator then returns a value instead of an extension
+error, and the validator accepts the literal. The fix's other half (component lengths, a Lean
+`Std.Time` issue since fixed upstream) does not reproduce at the base.
+"""
+
+[tasks.injection]
+kind = "patch"
+files = ["cedar-lean/Cedar/Spec/Ext/Datetime.lean"]
+locations = [
+  { file = "cedar-lean/Cedar/Spec/Ext/Datetime.lean", line = 74, symbol = "Cedar.Spec.Ext.Datetime.DateOnly" },
+]
+patch = "patches/datetime_negative_year_5bc083f_1.patch"
+
+[tasks.bug]
+short_name = "datetime_negative_year"
+invariant = "A datetime literal's year is four digits: datetime(\"-0001-01-01\") is an extension error (Cedar language reference, datetime extension)."
+how_triggered = "Datetime.parse reads the year with the `uuuu` pattern (proleptic year, which may be signed) instead of `yyyy` (year of era), so a datetime literal with a negative year, such as \"-0001-01-01\", is accepted instead of being rejected. The evaluator then returns a value instead of an extension error, and the validator accepts the literal. The fix's other half (component lengths, a Lean `Std.Time` issue since fixed upstream) does not reproduce at the base."
+
+[[tasks.tasks]]
+property = "AuthzModel"
+witnesses = [
+  { input = "({ principal := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, action := { ty := { id := \"Action\", path := [] }, eid := \"view\" }, resource := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string \"-0001-01-01\")]) (.call .datetime [.lit (.string \"-0001-01-01\")]) }] }])", note = "isAuthorized differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "AuthzCall"
+witnesses = [
+  { input = "({ principal := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, action := { ty := { id := \"Action\", path := [] }, eid := \"view\" }, resource := { ty := { id := \"User\", path := [] }, eid := \"alice\" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string \"-0001-01-01\")]) (.call .datetime [.lit (.string \"-0001-01-01\")]) }] }])", note = "isAuthorized differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "ValidateModel"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string \"-0001-01-01\")]) (.call .datetime [.lit (.string \"-0001-01-01\")]) }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "validate differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "ValidateDeclared"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string \"-0001-01-01\")]) (.call .datetime [.lit (.string \"-0001-01-01\")]) }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "validate differs from the model" },
+]
+
+[[tasks.tasks]]
+property = "ValidateTypeCall"
+witnesses = [
+  { input = "([{ id := \"p\", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string \"-0001-01-01\")]) (.call .datetime [.lit (.string \"-0001-01-01\")]) }] }], { ets := Cedar.Data.Map.mk [({ id := \"User\", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := \"Action\", path := [] }, eid := \"view\" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := \"User\", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })", note = "validate differs from the model" },
 ]

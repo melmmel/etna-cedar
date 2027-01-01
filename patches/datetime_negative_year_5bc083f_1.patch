@@ -1,0 +1,21 @@
+diff --git a/cedar-lean/Cedar/Spec/Ext/Datetime.lean b/cedar-lean/Cedar/Spec/Ext/Datetime.lean
+index 01abdd5..5e90558 100644
+--- a/cedar-lean/Cedar/Spec/Ext/Datetime.lean
++++ b/cedar-lean/Cedar/Spec/Ext/Datetime.lean
+@@ -71,11 +71,11 @@ namespace Datetime
+ 
+ def MAX_OFFSET_SECONDS: Nat := 86400
+ 
+-def DateOnly : Std.Time.GenericFormat .any := datespec("yyyy-MM-dd")
+-def DateUTC : Std.Time.GenericFormat .any := datespec("yyyy-MM-dd'T'HH:mm:ss'Z'")
+-def DateUTCWithMillis : Std.Time.GenericFormat .any := datespec("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+-def DateWithOffset : Std.Time.GenericFormat .any := datespec("yyyy-MM-dd'T'HH:mm:ssxx")
+-def DateWithOffsetAndMillis : Std.Time.GenericFormat .any := datespec("yyyy-MM-dd'T'HH:mm:ss.SSSxx")
++def DateOnly : Std.Time.GenericFormat .any := datespec("uuuu-MM-dd")
++def DateUTC : Std.Time.GenericFormat .any := datespec("uuuu-MM-dd'T'HH:mm:ss'Z'")
++def DateUTCWithMillis : Std.Time.GenericFormat .any := datespec("uuuu-MM-dd'T'HH:mm:ss.SSS'Z'")
++def DateWithOffset : Std.Time.GenericFormat .any := datespec("uuuu-MM-dd'T'HH:mm:ssxx")
++def DateWithOffsetAndMillis : Std.Time.GenericFormat .any := datespec("uuuu-MM-dd'T'HH:mm:ss.SSSxx")
+ 
+ public def datetime? (i: Int) : Option Datetime :=
+   Int64.ofInt? i

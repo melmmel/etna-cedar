@@ -4,21 +4,27 @@ ETNA workload for the Lean model of Cedar (cedar-policy/cedar-spec), the authori
 specification. Each variant puts back one historical bug by applying a patch to a pinned base
 commit.
 
-Total mutations: 4
+Total mutations: 5
 
 ## Bug Index
 
 | # | Variant | Name | Location | Injection | Fix Commit |
 |---|---------|------|----------|-----------|------------|
-| 1 | `decimal_negative_fraction_84fe9c6_1` | `decimal_negative_fraction` | `cedar-lean/Cedar/Spec/Ext/Decimal.lean:48` | `patch` | `84fe9c6d4121f6fcb6b4f032cce0ae08f23ad8d4` |
-| 2 | `decimal_underscore_accepted_a0c5812_1` | `decimal_underscore_accepted` | `cedar-lean/Cedar/Spec/Ext/Decimal.lean:48` | `patch` | `a0c5812f171bcf142e43dedf8518d94becb0e11b` |
-| 3 | `ipaddr_underscore_accepted_682fa85_1` | `ipaddr_underscore_accepted` | `cedar-lean/Cedar/Spec/Ext/IPAddr.lean:141` | `patch` | `682fa8516cf23a914c2b40bba563fd85b4d3c919` |
-| 4 | `validator_action_ancestor_type_d7ab5ab_1` | `validator_action_ancestor_type` | `cedar-lean/Cedar/Validation/Types.lean:216` | `patch` | `d7ab5abeff0d55f23914b5f2257da8fe3e917002` |
+| 1 | `datetime_negative_year_5bc083f_1` | `datetime_negative_year` | `cedar-lean/Cedar/Spec/Ext/Datetime.lean:74` | `patch` | `5bc083f08076ae01ee134009e2fa8e45666ec0b2` |
+| 2 | `decimal_negative_fraction_84fe9c6_1` | `decimal_negative_fraction` | `cedar-lean/Cedar/Spec/Ext/Decimal.lean:48` | `patch` | `84fe9c6d4121f6fcb6b4f032cce0ae08f23ad8d4` |
+| 3 | `decimal_underscore_accepted_a0c5812_1` | `decimal_underscore_accepted` | `cedar-lean/Cedar/Spec/Ext/Decimal.lean:48` | `patch` | `a0c5812f171bcf142e43dedf8518d94becb0e11b` |
+| 4 | `ipaddr_underscore_accepted_682fa85_1` | `ipaddr_underscore_accepted` | `cedar-lean/Cedar/Spec/Ext/IPAddr.lean:141` | `patch` | `682fa8516cf23a914c2b40bba563fd85b4d3c919` |
+| 5 | `validator_action_ancestor_type_d7ab5ab_1` | `validator_action_ancestor_type` | `cedar-lean/Cedar/Validation/Types.lean:221` | `patch` | `d7ab5abeff0d55f23914b5f2257da8fe3e917002` |
 
 ## Property Mapping
 
 | Variant | Property | Witness(es) |
 |---------|----------|-------------|
+| `datetime_negative_year_5bc083f_1` | `AuthzModel` | `({ principal := { ty := { id := "User", path := [] }, eid := "alice" }, action := { ty := { id := "Action", path := [] }, eid := "view" }, resource := { ty := { id := "User", path := [] }, eid := "alice" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }])` |
+| `datetime_negative_year_5bc083f_1` | `AuthzCall` | `({ principal := { ty := { id := "User", path := [] }, eid := "alice" }, action := { ty := { id := "Action", path := [] }, eid := "view" }, resource := { ty := { id := "User", path := [] }, eid := "alice" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }])` |
+| `datetime_negative_year_5bc083f_1` | `ValidateModel` | `([{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }], { ets := Cedar.Data.Map.mk [({ id := "User", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := "Action", path := [] }, eid := "view" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := "User", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := "User", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })` |
+| `datetime_negative_year_5bc083f_1` | `ValidateDeclared` | `([{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }], { ets := Cedar.Data.Map.mk [({ id := "User", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := "Action", path := [] }, eid := "view" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := "User", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := "User", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })` |
+| `datetime_negative_year_5bc083f_1` | `ValidateTypeCall` | `([{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }], { ets := Cedar.Data.Map.mk [({ id := "User", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := "Action", path := [] }, eid := "view" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := "User", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := "User", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })` |
 | `decimal_negative_fraction_84fe9c6_1` | `AuthzModel` | `({ principal := { ty := { id := "User", path := [] }, eid := "alice" }, action := { ty := { id := "Action", path := [] }, eid := "view" }, resource := { ty := { id := "User", path := [] }, eid := "alice" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string "-0.5")], .call .decimal [.lit (.string "0.0")]] }] }])` |
 | `decimal_negative_fraction_84fe9c6_1` | `AuthzCall` | `({ principal := { ty := { id := "User", path := [] }, eid := "alice" }, action := { ty := { id := "Action", path := [] }, eid := "view" }, resource := { ty := { id := "User", path := [] }, eid := "alice" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string "-0.5")], .call .decimal [.lit (.string "0.0")]] }] }])` |
 | `decimal_underscore_accepted_a0c5812_1` | `AuthzModel` | `({ principal := { ty := { id := "User", path := [] }, eid := "alice" }, action := { ty := { id := "Action", path := [] }, eid := "view" }, resource := { ty := { id := "User", path := [] }, eid := "alice" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .call .lessThan [.call .decimal [.lit (.string "1_0.5")], .call .decimal [.lit (.string "20.0")]] }] }])` |
@@ -52,7 +58,28 @@ Total mutations: 4
 
 - **Property**: `AuthzModel`, `AuthzCall`, `ValidateModel`, `ValidateDeclared`, `ValidateTypeCall`, `AuthzIp`, `ValidateImpossibleNeverTrue`
 
-### 2. decimal_negative_fraction
+### 2. datetime_negative_year
+
+- **Variant**: `datetime_negative_year_5bc083f_1`
+- **Location**: `cedar-lean/Cedar/Spec/Ext/Datetime.lean:74` (inside `Cedar.Spec.Ext.Datetime.DateOnly`)
+- **Property**: `AuthzModel`, `AuthzCall`, `ValidateModel`, `ValidateDeclared`, `ValidateTypeCall`
+- **Witness(es)**:
+  - `({ principal := { ty := { id := "User", path := [] }, eid := "alice" }, action := { ty := { id := "Action", path := [] }, eid := "view" }, resource := { ty := { id := "User", path := [] }, eid := "alice" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }])` — isAuthorized differs from the model
+  - `({ principal := { ty := { id := "User", path := [] }, eid := "alice" }, action := { ty := { id := "Action", path := [] }, eid := "view" }, resource := { ty := { id := "User", path := [] }, eid := "alice" }, context := Cedar.Data.Map.mk [] }, Cedar.Data.Map.mk [], [{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }])` — isAuthorized differs from the model
+  - `([{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }], { ets := Cedar.Data.Map.mk [({ id := "User", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := "Action", path := [] }, eid := "view" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := "User", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := "User", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })` — validate differs from the model
+  - `([{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }], { ets := Cedar.Data.Map.mk [({ id := "User", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := "Action", path := [] }, eid := "view" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := "User", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := "User", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })` — validate differs from the model
+  - `([{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .eq (.call .datetime [.lit (.string "-0001-01-01")]) (.call .datetime [.lit (.string "-0001-01-01")]) }] }], { ets := Cedar.Data.Map.mk [({ id := "User", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := "Action", path := [] }, eid := "view" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := "User", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := "User", path := [] }], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })` — validate differs from the model
+- **Source**: [#580](https://github.com/cedar-policy/cedar-spec/pull/580) — Fix datetime parsing for extra digits and negative years (#580)
+  > Datetime.parse reads the year with the `uuuu` pattern (proleptic year, which may be signed) instead
+  > of `yyyy` (year of era), so a datetime literal with a negative year, such as "-0001-01-01", is
+  > accepted instead of being rejected. The evaluator then returns a value instead of an extension
+  > error, and the validator accepts the literal. The fix's other half (component lengths, a Lean
+  > `Std.Time` issue since fixed upstream) does not reproduce at the base.
+- **Fix commit**: `5bc083f08076ae01ee134009e2fa8e45666ec0b2` — Fix datetime parsing for extra digits and negative years (#580)
+- **Invariant violated**: A datetime literal's year is four digits: datetime("-0001-01-01") is an extension error (Cedar language reference, datetime extension).
+- **How the mutation triggers**: Datetime.parse reads the year with the `uuuu` pattern (proleptic year, which may be signed) instead of `yyyy` (year of era), so a datetime literal with a negative year, such as "-0001-01-01", is accepted instead of being rejected. The evaluator then returns a value instead of an extension error, and the validator accepts the literal. The fix's other half (component lengths, a Lean `Std.Time` issue since fixed upstream) does not reproduce at the base.
+
+### 3. decimal_negative_fraction
 
 - **Variant**: `decimal_negative_fraction_84fe9c6_1`
 - **Location**: `cedar-lean/Cedar/Spec/Ext/Decimal.lean:48` (inside `Cedar.Spec.Ext.Decimal.parse`)
@@ -68,7 +95,7 @@ Total mutations: 4
 - **Invariant violated**: A decimal literal's sign comes from its leading `-`: decimal("-0.5") is negative (Cedar language reference, decimal extension).
 - **How the mutation triggers**: Decimal.parse picks the sign of the result from the parsed integer part (`l ≥ 0`) instead of from a leading '-'. For a negative decimal with integer part 0, such as "-0.5", the integer part parses as 0, so the fraction is added instead of subtracted and decimal("-0.5") evaluates to 0.5.
 
-### 3. decimal_underscore_accepted
+### 4. decimal_underscore_accepted
 
 - **Variant**: `decimal_underscore_accepted_a0c5812_1`
 - **Location**: `cedar-lean/Cedar/Spec/Ext/Decimal.lean:48` (inside `Cedar.Spec.Ext.Decimal.parse`)
@@ -87,7 +114,7 @@ Total mutations: 4
 - **Invariant violated**: A decimal literal containing `_` is malformed: decimal("1_0.5") is an extension error (Cedar language reference, decimal extension).
 - **How the mutation triggers**: Decimal.parse uses String.toInt?/String.toNat?, which accept '_' separators, so a malformed decimal literal such as "1_0.5" is accepted (as 10.5) instead of being rejected. The evaluator then returns a value instead of an extension error, and the validator accepts the literal.
 
-### 4. ipaddr_underscore_accepted
+### 5. ipaddr_underscore_accepted
 
 - **Variant**: `ipaddr_underscore_accepted_682fa85_1`
 - **Location**: `cedar-lean/Cedar/Spec/Ext/IPAddr.lean:141` (inside `Cedar.Spec.Ext.IPAddr.parsePrefixNat`)
@@ -106,10 +133,10 @@ Total mutations: 4
 - **Invariant violated**: An IPv4 address containing `_` is malformed: ip("1_0.0.0.1") is an extension error (Cedar language reference, ipaddr extension).
 - **How the mutation triggers**: The IPv4 octet and prefix parsers use String.toNat?, which accepts '_' separators, so a malformed address such as "1_0.0.0.1" is accepted (as 10.0.0.1) instead of being rejected.
 
-### 5. validator_action_ancestor_type
+### 6. validator_action_ancestor_type
 
 - **Variant**: `validator_action_ancestor_type_d7ab5ab_1`
-- **Location**: `cedar-lean/Cedar/Validation/Types.lean:216` (inside `Cedar.Validation.TypeEnv.descendentOf`)
+- **Location**: `cedar-lean/Cedar/Validation/Types.lean:221` (inside `Cedar.Validation.TypeEnv.descendentOf`)
 - **Property**: `ValidateImpossibleNeverTrue`
 - **Witness(es)**:
   - `([{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .mem (.ite (.lit (.bool true)) (.var .action) (.var .action)) (.lit (.entityUID { ty := { id := "Action", path := ["Grp"] }, eid := "g" })) }] }], { ets := Cedar.Data.Map.mk [({ id := "User", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := "Action", path := [] }, eid := "view" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := "User", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := "User", path := [] }], ancestors := Cedar.Data.Set.mk [{ ty := { id := "Action", path := ["Grp"] }, eid := "g" }], context := Cedar.Data.Map.mk [] }), ({ ty := { id := "Action", path := ["Grp"] }, eid := "g" }, { appliesToPrincipal := Cedar.Data.Set.mk [], appliesToResource := Cedar.Data.Set.mk [], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })` — a satisfiable policy rejected as impossiblePolicy
