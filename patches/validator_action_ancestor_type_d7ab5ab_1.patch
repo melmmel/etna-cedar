@@ -1,6 +1,6 @@
 --- a/cedar-lean/Cedar/Validation/Types.lean
 +++ b/cedar-lean/Cedar/Validation/Types.lean
-@@ -218,7 +218,7 @@
+@@ -223,7 +223,7 @@
    then true
    else match env.ets.find? ety₁ with
      | .some entry => entry.ancestors.contains ety₂

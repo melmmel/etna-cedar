@@ -13,7 +13,7 @@ Total mutations: 4
 | 1 | `decimal_negative_fraction_84fe9c6_1` | `decimal_negative_fraction` | `cedar-lean/Cedar/Spec/Ext/Decimal.lean:48` | `patch` | `84fe9c6d4121f6fcb6b4f032cce0ae08f23ad8d4` |
 | 2 | `decimal_underscore_accepted_a0c5812_1` | `decimal_underscore_accepted` | `cedar-lean/Cedar/Spec/Ext/Decimal.lean:48` | `patch` | `a0c5812f171bcf142e43dedf8518d94becb0e11b` |
 | 3 | `ipaddr_underscore_accepted_682fa85_1` | `ipaddr_underscore_accepted` | `cedar-lean/Cedar/Spec/Ext/IPAddr.lean:141` | `patch` | `682fa8516cf23a914c2b40bba563fd85b4d3c919` |
-| 4 | `validator_action_ancestor_type_d7ab5ab_1` | `validator_action_ancestor_type` | `cedar-lean/Cedar/Validation/Types.lean:216` | `patch` | `d7ab5abeff0d55f23914b5f2257da8fe3e917002` |
+| 4 | `validator_action_ancestor_type_d7ab5ab_1` | `validator_action_ancestor_type` | `cedar-lean/Cedar/Validation/Types.lean:221` | `patch` | `d7ab5abeff0d55f23914b5f2257da8fe3e917002` |
 
 ## Property Mapping
 
@@ -109,7 +109,7 @@ Total mutations: 4
 ### 5. validator_action_ancestor_type
 
 - **Variant**: `validator_action_ancestor_type_d7ab5ab_1`
-- **Location**: `cedar-lean/Cedar/Validation/Types.lean:216` (inside `Cedar.Validation.TypeEnv.descendentOf`)
+- **Location**: `cedar-lean/Cedar/Validation/Types.lean:221` (inside `Cedar.Validation.TypeEnv.descendentOf`)
 - **Property**: `ValidateImpossibleNeverTrue`
 - **Witness(es)**:
   - `([{ id := "p", effect := .permit, principalScope := .principalScope .any, actionScope := .actionScope .any, resourceScope := .resourceScope .any, condition := [{ kind := .when, body := .binaryApp .mem (.ite (.lit (.bool true)) (.var .action) (.var .action)) (.lit (.entityUID { ty := { id := "Action", path := ["Grp"] }, eid := "g" })) }] }], { ets := Cedar.Data.Map.mk [({ id := "User", path := [] }, .standard { ancestors := Cedar.Data.Set.mk [], attrs := Cedar.Data.Map.mk [], tags := none })], acts := Cedar.Data.Map.mk [({ ty := { id := "Action", path := [] }, eid := "view" }, { appliesToPrincipal := Cedar.Data.Set.mk [{ id := "User", path := [] }], appliesToResource := Cedar.Data.Set.mk [{ id := "User", path := [] }], ancestors := Cedar.Data.Set.mk [{ ty := { id := "Action", path := ["Grp"] }, eid := "g" }], context := Cedar.Data.Map.mk [] }), ({ ty := { id := "Action", path := ["Grp"] }, eid := "g" }, { appliesToPrincipal := Cedar.Data.Set.mk [], appliesToResource := Cedar.Data.Set.mk [], ancestors := Cedar.Data.Set.mk [], context := Cedar.Data.Map.mk [] })] })` — a satisfiable policy rejected as impossiblePolicy
