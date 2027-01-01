@@ -7,7 +7,7 @@ commit.
 language = "lean"
 crate = "Cedar"
 strategies = ["basaltRandom", "basaltFuzz", "basaltFuzzCmp", "basaltHybridCmp"]
-base_commit = "cca421ef3134f0d0141958aed03bac67752871eb"
+base_commit = "f8c2169e4d38f42de811fe0f11c701e9007e4c35"
 
 mutations = [
   "decimal_negative_fraction_84fe9c6_1",
@@ -208,7 +208,7 @@ Grp::Action::"g", is wrongly rejected as impossiblePolicy.
 kind = "patch"
 files = ["cedar-lean/Cedar/Validation/Types.lean"]
 locations = [
-  { file = "cedar-lean/Cedar/Validation/Types.lean", line = 216, symbol = "Cedar.Validation.TypeEnv.descendentOf" },
+  { file = "cedar-lean/Cedar/Validation/Types.lean", line = 221, symbol = "Cedar.Validation.TypeEnv.descendentOf" },
 ]
 patch = "patches/validator_action_ancestor_type_d7ab5ab_1.patch"
 

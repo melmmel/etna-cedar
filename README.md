@@ -72,13 +72,8 @@ prints one JSON line.
 
 ## Changes to cedar-spec itself
 
-On top of `base_commit` `cca421e`:
+On top of `base_commit` `f8c2169` (cedar-spec `main` of 2026-12-29, on Lean v4.36.0):
 
-- Lean v4.36.0, by upstream's own next commit
-  ([`326d93c`](https://github.com/cedar-policy/cedar-spec/commit/326d93c24490c90607a3e257318e9c6a049c8116),
-  "Upgrade to Lean 4.36"): toolchain, batteries and doc-gen4 versions, and proof fixes, with no
-  change to the code under test. `Cedar.Spec` and `Cedar.Validation` build, and `CedarUnitTests`
-  passes (521 of 521).
 - `cedar-lean/lakefile.lean` instruments the `Cedar` library for coverage in a fuzz build only; an
   ordinary build is unchanged.
 - `.gitignore` ignores `.marauders/`, where marauders records the active patch.
