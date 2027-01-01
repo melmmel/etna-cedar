@@ -42,15 +42,15 @@ Total mutations: 5
 
 ## Framework Coverage
 
-| Property | basaltPlain | basaltBytes | basaltRandom | basaltFuzz | basaltFuzzCmp | basaltHybrid | basaltHybridCmp |
-|----------|------------:|------------:|-------------:|-----------:|--------------:|-------------:|----------------:|
-| `AuthzModel` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `AuthzCall` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `ValidateModel` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `ValidateDeclared` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `ValidateTypeCall` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `AuthzIp` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `ValidateImpossibleNeverTrue` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Property | basaltRandom | basaltFuzz | basaltFuzzCmp | basaltHybridCmp |
+|----------|-------------:|-----------:|--------------:|----------------:|
+| `AuthzModel` | ✓ | ✓ | ✓ | ✓ |
+| `AuthzCall` | ✓ | ✓ | ✓ | ✓ |
+| `ValidateModel` | ✓ | ✓ | ✓ | ✓ |
+| `ValidateDeclared` | ✓ | ✓ | ✓ | ✓ |
+| `ValidateTypeCall` | ✓ | ✓ | ✓ | ✓ |
+| `AuthzIp` | ✓ | ✓ | ✓ | ✓ |
+| `ValidateImpossibleNeverTrue` | ✓ | ✓ | ✓ | ✓ |
 
 ## Bug Details
 
